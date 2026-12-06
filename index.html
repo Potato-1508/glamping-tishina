@@ -224,9 +224,10 @@ header{position:fixed;left:0;right:0;top:0;z-index:10;background:transparent;bor
 }
 
 /* ===== gallery grid 2x2 ===== */
-.gal-heading{font-size:20px;font-weight:800;color:#1c1917;margin:0 0 16px;letter-spacing:-.3px;text-align:center}
+.gal-heading{font-size:16px;font-weight:800;color:#1c1917;margin:0 0 12px;letter-spacing:-.3px;text-align:center}
 .gal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .gal-grid .slide img{height:180px}
+.g-slider-wrap{overflow:hidden}
 
 /* ===== prices (наши цены) ===== */
 .prices{padding:88px 0;background:rgba(255,255,255,.4);border-top:1px solid rgba(28,25,23,.08);border-bottom:1px solid rgba(28,25,23,.08)}
@@ -347,10 +348,15 @@ header{position:fixed;left:0;right:0;top:0;z-index:10;background:transparent;bor
 /* ===== gallery ===== */
 .gallery{padding:88px 0;background:rgba(255,255,255,.4);border-top:1px solid rgba(28,25,23,.08);border-bottom:1px solid rgba(28,25,23,.08)}
 .gallery h2{font-size:40px;font-weight:900;letter-spacing:-1px;margin-bottom:14px}
-.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
 .gal{position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(28,25,23,.12);height:260px}
 .gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .gal:hover img{transform:scale(1.06)}
+.g-slider-wrap{overflow:hidden}
+.gal-grid .slide img{height:200px}
+.gal-grid .slider{border-radius:12px}
+.gal-grid .slide-cap{font-size:12px;padding:20px 12px 10px}
+.gal-grid .slide-cap b{font-size:13px}
 
 /* ===== faq ===== */
 .faq{padding:88px 0;background:rgba(255,255,255,.4);border-top:1px solid rgba(28,25,23,.08)}
