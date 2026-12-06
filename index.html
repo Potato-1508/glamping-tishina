@@ -358,6 +358,25 @@ header{position:fixed;left:0;right:0;top:0;z-index:10;background:transparent;bor
 .gal-grid .slide-cap{font-size:15px;padding:26px 16px 14px}
 .gal-grid .slide-cap b{font-size:17px}
 
+/* ===== lightbox (модальное окно галереи) ===== */
+.lb-overlay{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.lb-overlay.open{opacity:1;visibility:visible}
+.lb-close{position:absolute;top:20px;right:24px;z-index:10;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:32px;width:52px;height:52px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;font-family:inherit;line-height:1}
+.lb-close:hover{background:rgba(255,255,255,.3)}
+.lb-body{width:90vw;max-width:1200px;max-height:88vh;position:relative}
+.lb-body .slider{border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);background:#1c1917}
+.lb-body .slide img{height:75vh;max-height:700px;object-fit:contain;background:#1c1917}
+.lb-body .slider-arrow{width:44px;height:44px;font-size:20px;border-color:rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff}
+.lb-body .slider-arrow:hover{background:rgba(0,0,0,.7);border-color:rgba(255,255,255,.5)}
+.lb-body .slider-arrow.prev{left:16px}
+.lb-body .slider-arrow.next{right:16px}
+.lb-body .slide-cap{font-size:17px;padding:40px 24px 20px}
+.lb-body .slide-cap b{font-size:20px}
+.lb-body .slider-dots{bottom:16px}
+.lb-body .slider-dots button{width:10px;height:10px}
+.lb-body .slider-dots button.active{width:28px}
+.lb-head{text-align:center;margin-bottom:12px;color:#fff;font-size:20px;font-weight:800;letter-spacing:-.3px}
+
 /* ===== faq ===== */
 .faq{padding:88px 0;background:rgba(255,255,255,.4);border-top:1px solid rgba(28,25,23,.08)}
 .faq h2{font-size:40px;font-weight:900;letter-spacing:-1px;margin-bottom:14px}
@@ -990,6 +1009,20 @@ footer{background:rgba(28,25,23,.92);color:#a8a29e;padding:28px 0;font-size:14px
   </div>
 </footer>
 
+<!-- ===== lightbox modal ===== -->
+<div class="lb-overlay" id="lbOverlay">
+  <button class="lb-close" id="lbClose" type="button" aria-label="Закрыть">✕</button>
+  <div class="lb-body" id="lbBody">
+    <div class="lb-head" id="lbHead"></div>
+    <div class="slider" id="lbSlider">
+      <div class="slider-track" id="lbTrack"></div>
+      <button class="slider-arrow prev" type="button" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 5.5 8 12 14.5 18.5"/></svg></button>
+      <button class="slider-arrow next" type="button" aria-label="Вперёд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9.5 5.5 16 12 9.5 18.5"/></svg></button>
+      <div class="slider-dots" id="lbDots"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 // reveal-анимации при скролле
 (function(){
@@ -1289,6 +1322,108 @@ footer{background:rgba(28,25,23,.92);color:#a8a29e;padding:28px 0;font-size:14px
     dateBtnText.textContent = selectedDate.getDate() + ' ' + MONTHS_GEN[selectedDate.getMonth()] + ' ' + selectedDate.getFullYear();
     buildCalendar();
   })();
+
+// ===== lightbox: клик по галерее → открыть большой слайдер =====
+(function(){
+  var overlay = document.getElementById('lbOverlay');
+  var track = document.getElementById('lbTrack');
+  var dots = document.getElementById('lbDots');
+  var head = document.getElementById('lbHead');
+  var closeBtn = document.getElementById('lbClose');
+  var slider = document.getElementById('lbSlider');
+  var idx = 0, timer = null, slides = [];
+
+  function initLb(){
+    // клик по любой галерее
+    document.querySelectorAll('.g-slider-wrap').forEach(function(wrap){
+      wrap.style.cursor = 'pointer';
+      wrap.addEventListener('click', function(e){
+        // не срабатывать при клике по кнопкам слайдера
+        if(e.target.closest('button')) return;
+        openLb(wrap);
+      });
+    });
+    // закрытие
+    closeBtn.addEventListener('click', closeLb);
+    overlay.addEventListener('click', function(e){
+      if(e.target === overlay) closeLb();
+    });
+    document.addEventListener('keydown', function(e){
+      if(!overlay.classList.contains('open')) return;
+      if(e.key === 'Escape') closeLb();
+      if(e.key === 'ArrowLeft') goLb(idx - 1);
+      if(e.key === 'ArrowRight') goLb(idx + 1);
+    });
+  }
+
+  function openLb(wrap){
+    var heading = wrap.querySelector('.gal-heading');
+    head.textContent = heading ? heading.textContent : '';
+
+    // копируем слайды
+    var srcSlides = wrap.querySelectorAll('.slide');
+    track.innerHTML = '';
+    dots.innerHTML = '';
+    slides = [];
+    srcSlides.forEach(function(s, i){
+      var clone = s.cloneNode(true);
+      track.appendChild(clone);
+      slides.push(clone);
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.setAttribute('aria-label', 'Слайд ' + (i+1));
+      if(i === 0) d.classList.add('active');
+      d.addEventListener('click', function(){ goLb(i); restartLb(); });
+      dots.appendChild(d);
+    });
+
+    idx = 0;
+    track.style.transform = 'translateX(0)';
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    startLb();
+  }
+
+  function closeLb(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    if(timer) clearInterval(timer);
+  }
+
+  function goLb(n){
+    if(!slides.length) return;
+    idx = (n + slides.length) % slides.length;
+    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    var btns = dots.querySelectorAll('button');
+    btns.forEach(function(d, j){ d.classList.toggle('active', j === idx); });
+  }
+
+  function startLb(){
+    if(timer) clearInterval(timer);
+    timer = setInterval(function(){ goLb(idx + 1); }, 4500);
+  }
+
+  function restartLb(){
+    if(timer) clearInterval(timer);
+    timer = setInterval(function(){ goLb(idx + 1); }, 4500);
+  }
+
+  // стрелки
+  slider.querySelector('.prev').addEventListener('click', function(){ goLb(idx - 1); restartLb(); });
+  slider.querySelector('.next').addEventListener('click', function(){ goLb(idx + 1); restartLb(); });
+
+  // свайп
+  var startX = null;
+  slider.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, {passive:true});
+  slider.addEventListener('touchend', function(e){
+    if(startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    if(Math.abs(dx) > 40){ goLb(dx < 0 ? idx + 1 : idx - 1); restartLb(); }
+    startX = null;
+  }, {passive:true});
+
+  initLb();
+})();
 </script>
 </body>
 </html>
