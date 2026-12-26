@@ -1351,8 +1351,23 @@ footer{background:rgba(28,25,23,.92);color:#a8a29e;padding:28px 0;font-size:14px
 
   function goLb(n){
     if(!slides.length) return;
-    idx = (n + slides.length) % slides.length;
-    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    var total = slides.length;
+    if(n >= total){
+      track.style.transition = 'none';
+      idx = 0;
+      track.style.transform = 'translateX(0)';
+      void track.offsetHeight;
+      track.style.transition = '';
+    } else if(n < 0){
+      track.style.transition = 'none';
+      idx = total - 1;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      void track.offsetHeight;
+      track.style.transition = '';
+    } else {
+      idx = n;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    }
     var btns = dots.querySelectorAll('button');
     btns.forEach(function(d, j){ d.classList.toggle('active', j === idx); });
   }
